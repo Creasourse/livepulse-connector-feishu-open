@@ -1,0 +1,89 @@
+server:
+  port: 23018
+
+spring:
+  application:
+    name: livepulse-connector-feishu-muti-table-open
+  config:
+    import:
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}?group=cs
+      - optional:nacos:conn-client-base-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}?group=cs
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_HOST:localhost}:${NACOS_PORT:8848}
+        namespace: ${NACOS_NAMESPACE:cs}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+        group: cs
+        enabled: true
+      config:
+        server-addr: ${NACOS_HOST:localhost}:${NACOS_PORT:8848}
+        namespace: ${NACOS_NAMESPACE:cs}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+        group: cs
+        file-extension: properties
+  profiles:
+    active: ${PROFILES_ACTIVE:dev}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+  health:
+    redis:
+      enabled: true
+
+logging:
+  config: classpath:logback-custom.xml
+  level:
+    com.cs: INFO
+    com.cs.service.impl.FeishuApiServiceImpl: DEBUG
+
+# 飞书连接器配置
+feishu:
+  # 飞书API配置
+  api:
+    # 飞书API基础URL
+    base-url: https://open.feishu.cn/open-apis
+    # API请求超时时间（毫秒）
+    timeout: 30000
+    # API版本
+    api-version: v1
+
+  # 调度任务配置
+  scheduled:
+    # 是否启用调度任务
+    enabled: true
+    # 多维表格数据同步配置
+    bitable:
+      enabled: true
+      # Cron表达式：每天凌晨2点执行
+      cron: "0 0 2 * * ?"
+      # 初始延迟：60秒
+      initial-delay: 60
+      # 固定延迟：秒
+      fixed-delay: 3600
+
+# Swagger/OpenAPI配置
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
